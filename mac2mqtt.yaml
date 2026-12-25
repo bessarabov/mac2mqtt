@@ -6,3 +6,7 @@ mqtt_port: 1883
 mqtt_user:
 mqtt_password:
 
+# Optional: path to a CA certificate. When set, the connection uses TLS
+# (ssl://) and the broker certificate is verified against this CA.
+# mqtt_ca_file: /Users/USERNAME/mac2mqtt/ca.crt
+
