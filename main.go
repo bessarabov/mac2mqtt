@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/tls"
+	"crypto/x509"
 	"fmt"
 	"gopkg.in/yaml.v2"
 	"io/ioutil"
@@ -23,6 +25,7 @@ type config struct {
 	Port     string `yaml:"mqtt_port"`
 	User     string `yaml:"mqtt_user"`
 	Password string `yaml:"mqtt_password"`
+	CaFile   string `yaml:"mqtt_ca_file"`
 }
 
 func (c *config) getConfig() *config {
@@ -172,10 +175,23 @@ var connectLostHandler mqtt.ConnectionLostHandler = func(client mqtt.Client, err
 	log.Printf("Disconnected from MQTT: %v", err)
 }
 
-func getMQTTClient(ip, port, user, password string) mqtt.Client {
+func getMQTTClient(ip, port, user, password, caFile string) mqtt.Client {
 
 	opts := mqtt.NewClientOptions()
-	opts.AddBroker(fmt.Sprintf("tcp://%s:%s", ip, port))
+	if caFile == "" {
+		opts.AddBroker(fmt.Sprintf("tcp://%s:%s", ip, port))
+	} else {
+		caPEM, err := ioutil.ReadFile(caFile)
+		if err != nil {
+			log.Fatalf("Cannot read mqtt_ca_file: %v", err)
+		}
+		pool := x509.NewCertPool()
+		if !pool.AppendCertsFromPEM(caPEM) {
+			log.Fatal("No certificates found in mqtt_ca_file")
+		}
+		opts.AddBroker(fmt.Sprintf("ssl://%s:%s", ip, port))
+		opts.SetTLSConfig(&tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12})
+	}
 	opts.SetUsername(user)
 	opts.SetPassword(password)
 	opts.OnConnect = connectHandler
@@ -301,7 +317,7 @@ func main() {
 	var wg sync.WaitGroup
 
 	hostname = getHostname()
-	mqttClient := getMQTTClient(c.Ip, c.Port, c.User, c.Password)
+	mqttClient := getMQTTClient(c.Ip, c.Port, c.User, c.Password, c.CaFile)
 
 	volumeTicker := time.NewTicker(2 * time.Second)
 	batteryTicker := time.NewTicker(60 * time.Second)
