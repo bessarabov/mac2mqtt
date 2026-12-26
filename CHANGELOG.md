@@ -1,6 +1,10 @@
 # Changelog for mac2mqtt
 
 ```
+1.5.0   2026-12-26
+        [Minor]
+        * Added optional TLS encryption for MQTT connections via mqtt_ca_file (thanks to @GDXFred)
+
 1.4.0   2024-03-10
         [Minor]
         * Added go.mod, go.sum and new GitHub Action to create binaries for Apple Silicon Macs & Intel-based Macs
