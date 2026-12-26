@@ -79,6 +79,19 @@ Then run `./mac2mqtt` in the terminal. You should see see somthing like this:
     2021/04/12 10:37:29 Connected to MQTT
     2021/04/12 10:37:29 Sending 'true' to topic: mac2mqtt/bessarabov-osx/status/alive
 
+## Encrypted connection (TLS)
+
+By default mac2mqtt connects with plain `tcp://`. To use TLS, point the
+broker port to its TLS listener (usually 8883) and set `mqtt_ca_file` to the
+CA certificate that signed the broker's certificate:
+
+    mqtt_port: 8883
+    mqtt_ca_file: /Users/USERNAME/mac2mqtt/ca.crt
+
+mac2mqtt then connects with `ssl://` and verifies the broker certificate
+against that CA (TLS 1.2 or newer). The certificate must be valid for the
+address in `mqtt_ip` — for an IP address, include it as an IP SAN.
+
 ## Running in the background
 
 You need `mac2mqtt.yaml` and `mac2mqtt` to be placed in the directory `/Users/USERNAME/mac2mqtt/`,
